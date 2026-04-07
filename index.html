@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guitar LAB 3D | Admin Panel</title>
+    <style>
+        :root {
+            --dark: #0a0a0a;
+            --card-bg: #1a1a1a;
+            --accent: linear-gradient(90deg, #ff0055, #00dbde);
+            --text: #ffffff;
+        }
+
+        body { background-color: var(--dark); color: var(--text); font-family: sans-serif; margin: 0; padding-bottom: 50px; }
+        
+        /* Header y Logo */
+        header { text-align: center; padding: 40px; background: #000; }
+        .logo { max-width: 200px; border-radius: 10px; }
+        
+        .social-links { margin-top: 15px; }
+        .social-links a { color: #00dbde; margin: 0 10px; text-decoration: none; font-weight: bold; }
+
+        /* Tienda */
+        .shop-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; padding: 20px; max-width: 1100px; margin: auto; }
+        .card { background: var(--card-bg); padding: 15px; border-radius: 15px; border: 1px solid #333; text-align: center; }
+        .card img { width: 100%; height: 180px; object-fit: cover; border-radius: 10px; }
+        .price { display: block; font-size: 1.4em; color: #ff0055; margin: 10px 0; }
+        
+        .btn-buy { background: var(--accent); border: none; color: white; padding: 10px; width: 100%; border-radius: 8px; cursor: pointer; font-weight: bold; }
+
+        /* Panel de Administrador (Solo para ti) */
+        .admin-panel { background: #222; margin: 40px auto; padding: 25px; max-width: 500px; border-radius: 15px; border: 2px dashed #444; }
+        .admin-panel h2 { color: #00dbde; text-align: center; }
+        input { width: 95%; padding: 10px; margin: 10px 0; border-radius: 5px; border: none; }
+        .btn-add-product { background: #27ae60; color: white; border: none; width: 100%; padding: 12px; cursor: pointer; font-weight: bold; border-radius: 5px; }
+        
+        .cart-counter { position: fixed; top: 20px; right: 20px; background: #ff0055; padding: 10px 20px; border-radius: 50px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="cart-counter">🛒 Carrito: <span id="count">0</span></div>
+
+    <header>
+        <img src="1000047374.jpg" alt="Logo" class="logo">
+        <div class="social-links">
+            <a href="https://www.tiktok.com/@guitarlab3d">TikTok</a>
+            <a href="https://www.instagram.com/guitarlab3d">Instagram</a>
+        </div>
+    </header>
+
+    <main class="shop-container" id="lista-productos">
+        </main>
+
+    <section class="admin-panel">
+        <h2>Añadir Nuevo Producto (Admin)</h2>
+        <input type="text" id="nombreP" placeholder="Nombre del producto (ej: Puente 3D)">
+        <input type="number" id="precioP" placeholder="Precio ($)">
+        <input type="text" id="imagenP" placeholder="URL de la imagen (puedes subirla a internet y pegar el link)">
+        <button class="btn-add-product" onclick="guardarProducto()">Subir a la Tienda</button>
+    </section>
+
+    <script>
+        let productos = JSON.parse(localStorage.getItem('misProductos')) || [];
+        let carrito = 0;
+
+        function guardarProducto() {
+            const nombre = document.getElementById('nombreP').value;
+            const precio = document.getElementById('precioP').value;
+            const imagen = document.getElementById('imagenP').value;
+
+            if(nombre && precio && imagen) {
+                const nuevoP = { nombre, precio, imagen };
+                productos.push(nuevoP);
+                localStorage.setItem('misProductos', JSON.stringify(productos));
+                renderizarTienda();
+                // Limpiar formulario
+                document.getElementById('nombreP').value = "";
+                document.getElementById('precioP').value = "";
+                document.getElementById('imagenP').value = "";
+            } else {
+                alert("Por favor llena todos los campos");
+            }
+        }
+
+        function renderizarTienda() {
+            const contenedor = document.getElementById('lista-productos');
+            contenedor.innerHTML = "";
+            productos.forEach((p, index) => {
+                contenedor.innerHTML += `
+                    <div class="card">
+                        <img src="${p.imagen}" alt="${p.nombre}">
+                        <h3>${p.nombre}</h3>
+                        <span class="price">$${p.precio}</span>
+                        <button class="btn-buy" onclick="addCart()">Añadir al Carrito</button>
+                    </div>
+                `;
+            });
+        }
+
+        function addCart() {
+            carrito++;
+            document.getElementById('count').innerText = carrito;
+        }
+
+        // Cargar productos al abrir
+        renderizarTienda();
+    </script>
+</body>
+</html>
